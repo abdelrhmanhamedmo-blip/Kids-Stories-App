@@ -9,7 +9,7 @@ import android.widget.TextView
 
 class StoryActivity : AppCompatActivity() {
 
-    lateinit var media: MediaPlayer
+    var media: MediaPlayer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -18,15 +18,20 @@ class StoryActivity : AppCompatActivity() {
         val actionBarTitle = intent.getStringExtra("title")
         val sound = intent.getIntExtra("sound", -1)
         val story = intent.getStringExtra("story")
-        val picture = intent.getIntExtra("picture", R.drawable.ic_broken_image)
+        val picture = intent.getIntExtra("picture", -1)
 
         setTitle(actionBarTitle)
 
-        media = MediaPlayer.create(this, sound)
-        media.start()
+        if (sound != -1) {
+            media = MediaPlayer.create(this, sound)
+            media?.start()
+        }
 
         val storyIV: ImageView = findViewById(R.id.iv)
-        storyIV.setImageResource(picture)
+        if (picture != -1)
+            storyIV.setImageResource(picture)
+        else
+            storyIV.setImageResource(android.R.drawable.ic_menu_report_image)
 
         val textPreference = getSharedPreferences("settings", Context.MODE_PRIVATE)
         val textSize = textPreference.getInt("size", 24)
@@ -39,7 +44,8 @@ class StoryActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        media.release()
+        media?.release()
+        media = null
     }
 
 }
